@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Cacau Center Holerites</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- pdf-lib -->
+  <script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+
+  <style>
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .content {
+      flex: 1;
+    }
+  </style>
+</head>
+
+<body style="background-color: #ff9e0250">
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+      <span class="navbar-brand mb-0 h1">Cacau Center Holerites</span>
+    </div>
+  </nav>
+
+  <div class="container content mt-4">
+    <div class="mb-3">
+      <label for="fileInput" class="form-label">Selecione os PDFs:</label>
+      <input class="form-control" type="file" multiple accept="application/pdf" id="fileInput">
+    </div>
+
+    <div class="mb-3">
+      <button id="mergeBtn" class="btn btn-dark me-2">Gerar PDF</button>
+      <a id="downloadLink" class="btn btn-success" style="display:none">Baixar PDF mesclado</a>
+    </div>
+  </div>
+
+  <footer class="bg-dark text-white text-center py-3">
+    <div class="container">
+      Developed by Guilherme Castello.
+    </div>
+  </footer>
+
+  <script>
+    const { PDFDocument } = PDFLib;
+
+    document.getElementById('mergeBtn').addEventListener('click', async () => {
+      const input = document.getElementById('fileInput');
+      if (!input.files.length) return alert('Selecione pelo menos um PDF');
+
+      const mergedPdf = await PDFDocument.create();
+
+      for (const file of input.files) {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await PDFDocument.load(arrayBuffer);
+        const pages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+        pages.forEach(p => mergedPdf.addPage(p));
+      }
+
+      const mergedBytes = await mergedPdf.save();
+      const blob = new Blob([mergedBytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.getElementById('downloadLink');
+      link.href = url;
+      link.download = 'merged.pdf';
+      link.style.display = 'inline-block';
+    });
+  </script>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
